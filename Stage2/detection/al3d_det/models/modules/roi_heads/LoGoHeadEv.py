@@ -691,13 +691,12 @@ class VoxelAggregationHead(RoIHeadTemplate):
                 # if len(pred) > len(gt_box):
                 #     pdb.set_trace()
                 
-                rcnn_cls_labels[batch][id_index[0]] = 1.0
-                
-                # fg_mask = max_overlaps > iou_fg_thresh
-                # bg_mask = max_overlaps < iou_bg_thresh
-                # interval_mask = (fg_mask == 0) & (bg_mask == 0)
-                # rcnn_cls_labels[batch] = (fg_mask > 0).float()
-                # rcnn_cls_labels[batch][interval_mask] = (max_overlaps[interval_mask] - iou_bg_thresh) / (iou_fg_thresh - iou_bg_thresh)
+                # Confidence target: IoU with the matched GT box, 1 above CLS_FG_THRESH, 0 below CLS_BG_THRESH, linear in between
+                fg_mask = max_overlaps > iou_fg_thresh
+                bg_mask = max_overlaps < iou_bg_thresh
+                interval_mask = (fg_mask == 0) & (bg_mask == 0)
+                rcnn_cls_labels[batch] = (fg_mask > 0).float()
+                rcnn_cls_labels[batch][interval_mask] = (max_overlaps[interval_mask] - iou_bg_thresh) / (iou_fg_thresh - iou_bg_thresh)
                 
                 rcnn_cls_labels[batch][~pred_mask] = float('-inf')
                 # pdb.set_trace()
